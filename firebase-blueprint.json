@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "DigitalKey": {
+      "title": "DigitalKey",
+      "description": "An NFC digital key card stored in the user's KeyVault.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Display label for the key (1-50 chars)." },
+        "doorLocation": { "type": "string", "description": "Door or access zone name (1-60 chars)." },
+        "nfcUid": { "type": "string", "description": "Scanned NFC tag UID or credential identifier (1-64 chars)." },
+        "techType": {
+          "type": "string",
+          "enum": ["ISO-DEP", "MIFARE", "NDEF", "NFC-A", "HCE-VIRTUAL"],
+          "description": "NFC technology or emulation type."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["HOME", "OFFICE", "GARAGE", "GATE", "VAULT"],
+          "description": "Key category icon group."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["EMERALD", "CYAN", "AMBER", "VIOLET", "SLATE"],
+          "description": "Visual card theme accent."
+        },
+        "active": { "type": "boolean", "description": "Whether the key is enabled for NFC unlock." },
+        "biometricRequired": { "type": "boolean", "description": "Whether biometric auth is required before use." },
+        "defaultKey": { "type": "boolean", "description": "Whether this key is the default HCE card." },
+        "notes": { "type": "string", "description": "Optional notes up to 200 chars." },
+        "lastUsedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last NFC use." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "doorLocation",
+        "nfcUid",
+        "techType",
+        "category",
+        "accentColor",
+        "active",
+        "biometricRequired",
+        "defaultKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccessLog": {
+      "title": "AccessLog",
+      "description": "Real-time audit log entry for NFC unlocks, card scans, and biometric checks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "keyId": { "type": "string", "description": "Associated DigitalKey document ID or tag reference." },
+        "keyName": { "type": "string", "description": "Display name of key or unknown tag." },
+        "doorLocation": { "type": "string", "description": "Target door or reader label." },
+        "nfcUid": { "type": "string", "description": "NFC UID involved in the event." },
+        "eventType": {
+          "type": "string",
+          "enum": ["HCE_TAP", "CARD_SCAN", "BIOMETRIC_ARM", "KEY_REGISTERED", "CARD_TAP_USE"],
+          "description": "Type of access or management event."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["GRANTED", "DENIED", "ARMED"],
+          "description": "Outcome of the security event."
+        },
+        "detail": { "type": "string", "description": "Human-readable verification detail (0-160 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of event." }
+      },
+      "required": [
+        "userId",
+        "keyId",
+        "keyName",
+        "doorLocation",
+        "nfcUid",
+        "eventType",
+        "status",
+        "detail",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/keys/{keyId}": {
+      "schema": { "$ref": "#/entities/DigitalKey" },
+      "description": "User's NFC digital keys."
+    },
+    "/users/{userId}/access_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AccessLog" },
+      "description": "User's real-time door access and NFC scan logs."
+    }
+  }
+}

@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDigitalKey(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.doorLocation is string && data.doorLocation.size() >= 1 && data.doorLocation.size() <= 60 &&
+             data.nfcUid is string && data.nfcUid.size() >= 1 && data.nfcUid.size() <= 64 &&
+             data.techType in ['ISO-DEP', 'MIFARE', 'NDEF', 'NFC-A', 'HCE-VIRTUAL'] &&
+             data.category in ['HOME', 'OFFICE', 'GARAGE', 'GATE', 'VAULT'] &&
+             data.accentColor in ['EMERALD', 'CYAN', 'AMBER', 'VIOLET', 'SLATE'] &&
+             data.active is bool &&
+             data.biometricRequired is bool &&
+             data.defaultKey is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 200)) &&
+             (!('lastUsedAt' in data) || (data.lastUsedAt is timestamp && data.lastUsedAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccessLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.keyId is string && data.keyId.size() >= 1 && data.keyId.size() <= 128 &&
+             data.keyName is string && data.keyName.size() >= 1 && data.keyName.size() <= 50 &&
+             data.doorLocation is string && data.doorLocation.size() >= 1 && data.doorLocation.size() <= 60 &&
+             data.nfcUid is string && data.nfcUid.size() >= 1 && data.nfcUid.size() <= 64 &&
+             data.eventType in ['HCE_TAP', 'CARD_SCAN', 'BIOMETRIC_ARM', 'KEY_REGISTERED', 'CARD_TAP_USE'] &&
+             data.status in ['GRANTED', 'DENIED', 'ARMED'] &&
+             data.detail is string && data.detail.size() <= 160 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/keys/{keyId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(keyId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(keyId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'doorLocation', 'nfcUid', 'techType',
+                         'category', 'accentColor', 'active', 'biometricRequired',
+                         'defaultKey', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'doorLocation', 'nfcUid', 'techType',
+                         'category', 'accentColor', 'active', 'biometricRequired',
+                         'defaultKey', 'notes', 'lastUsedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDigitalKey(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(keyId) &&
+                       isValidDigitalKey(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'doorLocation', 'nfcUid', 'techType', 'category',
+                           'accentColor', 'active', 'biometricRequired', 'defaultKey',
+                           'notes', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'lastUsedAt', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'defaultKey', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'active', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'biometricRequired', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(keyId);
+    }
+
+    match /users/{userId}/access_logs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'keyId', 'keyName', 'doorLocation',
+                         'nfcUid', 'eventType', 'status', 'detail', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'keyId', 'keyName', 'doorLocation',
+                         'nfcUid', 'eventType', 'status', 'detail', 'createdAt'
+                       ]) &&
+                       isValidAccessLog(incoming());
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+  }
+}

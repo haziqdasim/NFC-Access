@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bold security shield centered in 66dp safe zone (x: 30..78, y: 26..82) -->
+    <path
+        android:fillColor="#10E5A3"
+        android:pathData="M54,26 L77,35 V53 C77,67.5 67.2,78.8 54,83 C40.8,78.8 31,67.5 31,53 V35 L54,26 Z" />
+    <!-- Inner dark shield cutout -->
+    <path
+        android:fillColor="#0E1B30"
+        android:pathData="M54,32 L71,38.8 V52.5 C71,63.8 63.6,72.6 54,76 C44.4,72.6 37,63.8 37,52.5 V38.8 L54,32 Z" />
+    <!-- Keyhole silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,43 A5.5,5.5 0 1,1 53.99,43 Z M51.5,51 H56.5 L57.8,63 H50.2 Z" />
+    <!-- Subtle cyan NFC wave arc above keyhole -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M45,39.5 Q54,34 63,39.5"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeColor="#38BDF8" />
+</vector>

@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">KeyVault</string>
+    <string name="hce_service_description">KeyVault Smart Door NFC Access</string>
+    <string name="hce_aid_group_description">Smart Door Digital Key Credentials</string>
+
+    <!-- Navigation -->
+    <string name="nav_keys">Keys</string>
+    <string name="nav_logs">Access Logs</string>
+    <string name="nav_security">Security</string>
+
+    <!-- NFC & Key Actions -->
+    <string name="action_add_key">Add Key</string>
+    <string name="action_scan_nfc">Scan NFC Card</string>
+    <string name="action_arm_key">Authenticate &amp; Arm NFC</string>
+    <string name="action_disarm_key">Disarm Key</string>
+    <string name="action_open_nfc_settings">Enable NFC</string>
+
+    <!-- Biometric -->
+    <string name="biometric_prompt_title">Verify Identity</string>
+    <string name="biometric_prompt_subtitle">Authenticate to unlock NFC key access</string>
+    <string name="biometric_vault_title">Unlock KeyVault</string>
+    <string name="biometric_vault_subtitle">Confirm your fingerprint, face, or device PIN to access your keys</string>
+</resources>

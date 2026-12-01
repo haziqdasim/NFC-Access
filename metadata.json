@@ -1,0 +1,6 @@
+{
+  "name": "KeyVault",
+  "description": "Biometric-protected NFC digital key wallet with card scanning and real-time access logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
